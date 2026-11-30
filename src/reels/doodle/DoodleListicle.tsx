@@ -10,6 +10,7 @@
 import React from "react";
 import {
   AbsoluteFill,
+  Easing,
   Audio,
   Img,
   Sequence,
@@ -52,11 +53,15 @@ export type DoodleListicleProps = {
   endTitle: string; // "WHICH ONE\nIS HE?"
   endLines: string[]; // ["drop the number below", "send this to him"]
   music?: string;
+  /** Seconds into the music file to start from (e.g. skip to the chorus). Default 0. */
+  musicStart?: number;
   /** Optional closing app CTA card after the end card. */
   cta?: DoodleCta;
   /** Optional timing overrides (frames); defaults HOOK_F / ITEM_F / END_F. */
   /** true = scene images never move (no per-step tilt/nudge); text still boils. */
   stillImages?: boolean;
+  /** Item scene image size (px, square, top 640). Default 820 (bottom 1460, caption at 1420). */
+  itemImgW?: number;
   hookF?: number;
   itemF?: number;
   endF?: number;
@@ -282,7 +287,7 @@ const HookCard: React.FC<DoodleListicleProps> = (p) => {
   );
 };
 
-const ItemCard: React.FC<{ item: DoodleItem; font: FontKey; seed: number; still?: boolean }> = ({ item, font, seed, still }) => (
+const ItemCard: React.FC<{ item: DoodleItem; font: FontKey; seed: number; still?: boolean; imgW?: number }> = ({ item, font, seed, still, imgW = 820 }) => (
   <AbsoluteFill style={{ background: "#fff" }}>
     <Txt font={font} size={64} top={270}>
       {item.label}
@@ -291,7 +296,7 @@ const ItemCard: React.FC<{ item: DoodleItem; font: FontKey; seed: number; still?
       {item.title}
     </Txt>
     <AbsoluteFill style={{ top: 640, alignItems: "center" }}>
-      <LivingImage src={item.img} width={820} seed={seed} still={still} />
+      <LivingImage src={item.img} width={imgW} seed={seed} still={still} />
     </AbsoluteFill>
     <Txt font={font} size={72} top={1420} lh={1.05}>
       {item.caption}
@@ -348,11 +353,9 @@ const EndCard: React.FC<DoodleListicleProps> = (p) => {
  *  then a hand-drawn red ring is drawn around "Get". The mock stays crisp (no boil). */
 const CtaCard: React.FC<{ cta: DoodleCta; font: FontKey }> = ({ cta, font }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const s = spring({ frame: frame - 4, fps, config: { damping: 14, stiffness: 120 } });
+  // Eased slide-up, no overshoot (the old spring bounced past its rest point).
+  const s = interpolate(frame, [4, 22], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
   const draw = interpolate(frame, [26, 44], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const step = useBoilStep();
-  const ringRot = ((random(`ring${step}`) * 2 - 1) * 2).toFixed(2);
   return (
     <AbsoluteFill style={{ background: "#fff" }}>
       <Txt font={font} size={140} top={400} lh={0.88}>
@@ -362,9 +365,15 @@ const CtaCard: React.FC<{ cta: DoodleCta; font: FontKey }> = ({ cta, font }) => 
         {cta.line}
       </Txt>
       <div style={{ position: "absolute", left: 0, bottom: 0, width: 1080, height: 1650, transform: `translateY(${interpolate(s, [0, 1], [700, 0])}px)` }}>
-        <Img src={staticFile(cta.img)} style={{ width: "100%", height: "100%" }} />
+        <Img
+          src={staticFile(cta.img)}
+          style={{
+            width: "100%",
+            height: "100%",
+          }}
+        />
         {/* ring around the Get button (mock coords ~453-590 x 1208-1268) */}
-        <svg width={300} height={160} viewBox="0 0 300 160" style={{ position: "absolute", left: 371, top: 1158, overflow: "visible", transform: `rotate(${ringRot}deg)` }}>
+        <svg width={300} height={160} viewBox="0 0 300 160" style={{ position: "absolute", left: 371, top: 1158, overflow: "visible" }}>
           <path
             d="M40 92 C 30 40, 140 18, 220 30 C 290 42, 292 112, 210 132 C 130 150, 34 140, 30 96 C 28 70, 70 50, 110 44"
             fill="none"
@@ -395,7 +404,7 @@ export const DoodleListicle: React.FC<DoodleListicleProps> = (p) => {
       </Sequence>
       {p.items.map((it, i) => (
         <Sequence key={it.img} from={t.hook + i * t.item} durationInFrames={t.item}>
-          <ItemCard item={it} font={p.font} seed={i * 3 + 1} still={p.stillImages} />
+          <ItemCard item={it} font={p.font} seed={i * 3 + 1} still={p.stillImages} imgW={p.itemImgW} />
         </Sequence>
       ))}
       {t.end > 0 ? (
@@ -411,6 +420,7 @@ export const DoodleListicle: React.FC<DoodleListicleProps> = (p) => {
       {p.music ? (
         <Audio
           src={staticFile(p.music)}
+          trimBefore={Math.round((p.musicStart ?? 0) * 30)}
           loop
           volume={(f) => interpolate(f, [0, 8, total - 20, total], [0, 0.55, 0.55, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
         />
@@ -525,6 +535,49 @@ export const INBED_GF: DoodleListicleProps = {
   music: "reels/audio/i_cant_wait.mp3",
 };
 
+/* Nov 30 2026: from flamingo.app.reels viral DgDHiBRFDHd "what kinda bestie are you? (Crashout Edition)"
+   (Nov 22: 180k reach, 32.7k shares). Own bestie cast + captions (scripts/doodle/gen_bestie.py). */
+const BE = "reels/doodle/bestie";
+export const CRASHOUT_BESTIE: DoodleListicleProps = {
+  ...CRASHOUT_GF,
+  hookTop: "WHICH",
+  hookMid: "crashout bestie",
+  hookBig: "ARE YOU?",
+  hookImg: `${BE}/hook.png`,
+  items: [
+    { label: "number one", title: "THE\nYELLER", caption: "fights the waiter for you.\nyou didn't even ask.", img: `${BE}/1.png`, cta: "comment 1 if this is you" },
+    { label: "number two", title: "THE\nDELULU ONE", caption: "\"he liked my story\"\nalready picked the dress.", img: `${BE}/2.png`, cta: "comment 2 if this is you" },
+    { label: "number three", title: "THE KEYBOARD\nWARRIOR", caption: "3 paragraphs to a stranger.\ndeletes it. wins anyway.", img: `${BE}/3.png`, cta: "comment 3 if this is you" },
+    { label: "number four", title: "THE\nINSTIGATOR", caption: "\"you're letting that slide??\"\nhands you the phone.", img: `${BE}/4.png`, cta: "comment 4 if this is you" },
+  ],
+  endTitle: "WHICH ONE\nARE YOU?",
+  endLines: ["comment the number", "tag your bestie"],
+  music: "reels/audio/hungry_cat.mp3",
+};
+
+/* Nov 30 2026: from flamingo.app.reels DgOXo1pEf1E "what kinda jojo's bizarre adventure girl am i?"
+   (Nov 27: 17.5k reach, 2,055 shares). Characters redrawn as doodles from word descriptions (scripts/doodle/gen_jojo.py). */
+const JJ = "reels/doodle/jojo";
+export const JOJO_GIRL: DoodleListicleProps = {
+  ...CRASHOUT_BESTIE,
+  hookTop: "WHICH",
+  hookMid: "jojo girl",
+  hookBig: "ARE YOU?",
+  hookIcons: ["star", "bolt"],
+  hookImg: `${JJ}/hook.png`,
+  items: [
+    { label: "number one", title: "JOLYNE\nGIRL", caption: "claps back first.\nhates being controlled.", img: `${JJ}/1.png`, cta: "comment 1 if this is you" },
+    { label: "number two", title: "TRISH\nGIRL", caption: "roasts your bad fit.\nthen posts a fit check.", img: `${JJ}/2.png`, cta: "comment 2 if this is you" },
+    { label: "number three", title: "LISA LISA\nGIRL", caption: "ignores petty drama.\ngives blunt advice.", img: `${JJ}/3.png`, cta: "comment 3 if this is you" },
+    { label: "number four", title: "YUKAKO\nGIRL", caption: "double texts.\nhas every pic of her crush.", img: `${JJ}/4.png`, cta: "comment 4 if this is you" },
+    { label: "number five", title: "LUCY\nGIRL", caption: "notices every shady detail.\nalways has a backup plan.", img: `${JJ}/5.png`, cta: "comment 5 if this is you" },
+    { label: "number six", title: "ERMES\nGIRL", caption: "defends her friends.\ncalls out disrespect. loudly.", img: `${JJ}/6.png`, cta: "comment 6 if this is you" },
+    { label: "number seven", title: "ERINA\nGIRL", caption: "keeps every promise.\nsends good morning texts.", img: `${JJ}/7.png`, cta: "comment 7 if this is you" },
+  ],
+  itemImgW: 720, // image bottom 1360, clear of the caption at 1420
+  music: "reels/audio/roundabout.mp3", // Yes - Roundabout (2008 Remaster), JoJo part 1 ED (user-supplied, copyrighted)
+  musicStart: 40.4, // 0-40s piano swell + quiet acoustic intro; full band/bass riff hits 40.5s
+};
 
 /* From flamingo.app.reels viral quiz DdxQvKqDy1S "what kinda weird boyfriend am i?"
    (Sep 26 2026: 926k reach, 121k shares). Captions reuse that post's trait lines;
