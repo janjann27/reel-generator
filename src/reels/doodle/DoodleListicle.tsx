@@ -579,6 +579,29 @@ export const JOJO_GIRL: DoodleListicleProps = {
   musicStart: 40.4, // 0-40s piano swell + quiet acoustic intro; full band/bass riff hits 40.5s
 };
 
+/* Nov 30 2026: from flamingo.app.reels DgJa-azlKiD "what kinda transformer guy am i?" (Nov 25: 13k reach,
+   1,576 shares). Robots redrawn as doodles from word descriptions, no faction logos (scripts/doodle/gen_tf.py). */
+const TF = "reels/doodle/tf";
+export const TRANSFORMER_GUY: DoodleListicleProps = {
+  ...CRASHOUT_BESTIE,
+  hookTop: "WHICH",
+  hookMid: "transformer guy",
+  hookBig: "ARE YOU?",
+  hookIcons: ["bolt", "star"],
+  hookImg: `${TF}/hook.png`,
+  items: [
+    { label: "number one", title: "OPTIMUS\nPRIME GUY", caption: "leads the group chat.\nprotects everyone in it.", img: `${TF}/1.png`, cta: "comment 1 if this is you" },
+    { label: "number two", title: "BUMBLEBEE\nGUY", caption: "golden retriever energy.\ntalks in song lyrics.", img: `${TF}/2.png`, cta: "comment 2 if this is you" },
+    { label: "number three", title: "MEGATRON\nGUY", caption: "boss energy 24/7.\nalready has a 5-year plan.", img: `${TF}/3.png`, cta: "comment 3 if this is you" },
+    { label: "number four", title: "STARSCREAM\nGUY", caption: "big ambitions.\neven bigger volume.", img: `${TF}/4.png`, cta: "comment 4 if this is you" },
+    { label: "number five", title: "SOUNDWAVE\nGUY", caption: "says nothing.\nknows everything.", img: `${TF}/5.png`, cta: "comment 5 if this is you" },
+    { label: "number six", title: "CLIFFJUMPER\nGUY", caption: "fearless friend.\nturns everything into a race.", img: `${TF}/6.png`, cta: "comment 6 if this is you" },
+    { label: "number seven", title: "JAZZ\nGUY", caption: "smooth talker.\nbest dressed. every time.", img: `${TF}/7.png`, cta: "comment 7 if this is you" },
+  ],
+  itemImgW: 720,
+  music: "reels/audio/i_cant_wait.mp3", // user pick ("I Can't Wait.mp3")
+};
+
 /* From flamingo.app.reels viral quiz DdxQvKqDy1S "what kinda weird boyfriend am i?"
    (Sep 26 2026: 926k reach, 121k shares). Captions reuse that post's trait lines;
    cast is our own (_ops/doodle_far_viral_2026-11-23/gen.py). */
