@@ -1,4 +1,6 @@
 import { Composition } from "remotion";
+import { StoryReel, storyDuration, FPS } from "./reels/story/StoryReel";
+import { XMAS_SHOTS, XMAS_MUSIC } from "./reels/story/xmasData";
 import { DoodleListicle, JEALOUS_BF, WEIRD_BF, CRY_BF, HUNGRY_BF, CRASHOUT_GF, INBED_GF, CRASHOUT_BESTIE, JOJO_GIRL, TRANSFORMER_GUY, doodleDuration } from "./reels/doodle/DoodleListicle";
 
 const DOODLES = [
@@ -28,6 +30,15 @@ export const MyComposition = () => {
           defaultProps={props}
         />
       ))}
+      <Composition
+        id="StoryXmas"
+        component={StoryReel}
+        durationInFrames={storyDuration({ shots: XMAS_SHOTS })}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ shots: XMAS_SHOTS, music: XMAS_MUSIC }}
+      />
     </>
   );
 };
