@@ -127,7 +127,7 @@ const LivingImage: React.FC<{ src: string; width: number; seed?: number; still?:
 /* ---------- text ---------- */
 
 /** Text whose letters each tilt/nudge independently every BOIL_STEP frames. */
-const BoilText: React.FC<{ text: string; size: number; seed: string }> = ({ text, size, seed }) => {
+export const BoilText: React.FC<{ text: string; size: number; seed: string }> = ({ text, size, seed }) => {
   const step = useBoilStep();
   let n = 0;
   return (
@@ -624,4 +624,22 @@ export const WEIRD_BF: DoodleListicleProps = {
   endLines: ["drop the number below", "send this to him"],
   music: "reels/audio/mixkit_87.mp3",
   cta: FLAMINGO_CTA,
+};
+
+/* Dec 16 2026 (ORG-226): Studio question "If I left you, what would you really do?" with its 4 answers
+ * acted out (same people cast as HUNGRY_BF). Images: scripts/doodle/gen_ifileft.py; hook = quizguess/hook.png. */
+const IL = "reels/doodle/ifileft";
+export const IF_I_LEFT_BF: DoodleListicleProps = {
+  ...HUNGRY_BF,
+  hookTop: "WHAT",
+  hookMid: "would your boyfriend do",
+  hookBig: "IF YOU\nLEFT HIM?",
+  hookImg: "reels/doodle/quizguess/hook.png",
+  music: "reels/audio/hungry_cat.mp3",
+  items: [
+    { label: "number one", title: "WINS YOU\nBACK", caption: "flowers. rain.\nthe whole movie scene.", img: `${IL}/1.png`, cta: "comment 1 if this is him" },
+    { label: "number two", title: "\"OKAY.\"", caption: "lets you go politely.\ncries in the car after.", img: `${IL}/2.png`, cta: "comment 2 if this is him" },
+    { label: "number three", title: "MOVES ON\nBY 9PM", caption: "you left at 8.\nhe's already texting someone.", img: `${IL}/3.png`, cta: "comment 3 if this is him" },
+    { label: "number four", title: "\"I'M\nFINE.\"", caption: "says he's totally fine.\nhasn't showered in 3 days.", img: `${IL}/4.png`, cta: "comment 4 if this is him" },
+  ],
 };
